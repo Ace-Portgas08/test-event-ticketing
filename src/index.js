@@ -62,7 +62,7 @@ export function createTicketingStore(databasePath = "data/tickets.sqlite", { now
   }
 
   function createEvent(organizerId, { name, venue, date, seatCount, priceCents }) {
-    if (typeof name !== "string" || !name.trim() || typeof venue !== "string" || !venue.trim() || typeof date !== "string" || !date.trim() || !Number.isInteger(seatCount) || seatCount < 1 || seatCount > 1000 || !Number.isInteger(priceCents) || priceCents < 0) {
+    if (typeof name !== "string" || !name.trim() || typeof venue !== "string" || !venue.trim() || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || !Number.isInteger(seatCount) || seatCount < 1 || seatCount > 1000 || !Number.isSafeInteger(priceCents) || priceCents < 0) {
       throw error(400, "Name, venue, date, seatCount (1-1000), and nonnegative priceCents are required");
     }
     const id = randomUUID();

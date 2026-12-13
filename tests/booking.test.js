@@ -44,6 +44,7 @@ test("authentication checks passwords and organizer role", () => withServer(asyn
 
 test("organizers create events; everyone can list events and seats", () => withServer(async (api) => {
   const organizer = await account(api, "org@example.com", "organizer");
+  assert.equal((await api("POST", "/events", { name: "Bad date", venue: "Hall", date: "tomorrow", seatCount: 2, priceCents: 500 }, organizer)).status, 400);
   const created = await api("POST", "/events", { name: "Concert", venue: "Hall", date: "2027-01-01", seatCount: 2, priceCents: 500 }, organizer);
   assert.equal(created.status, 201);
   const events = await api("GET", "/events");
