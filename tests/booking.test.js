@@ -50,6 +50,10 @@ test("organizers create events; everyone can list events and seats", () => withS
   const events = await api("GET", "/events");
   assert.equal(events.data.length, 1);
   assert.equal(events.data[0].availableCount, 2);
+  const detail = await api("GET", `/events/${created.data.id}`);
+  assert.equal(detail.data.name, "Concert");
+  assert.equal(detail.data.priceCents, 500);
+  assert.equal((await api("GET", "/events/missing")).status, 404);
   const seats = await api("GET", `/events/${created.data.id}/seats`);
   assert.deepEqual(seats.data.map((seat) => seat.status), ["available", "available"]);
 }));

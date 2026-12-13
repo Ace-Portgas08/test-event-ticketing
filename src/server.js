@@ -50,6 +50,8 @@ export function startServer({ port = 3000, databasePath = "data/tickets.sqlite",
       if (method === "GET" && path === "/auth/me") return send(response, 200, user());
       if (method === "GET" && path === "/events") return send(response, 200, store.listEvents());
       if (method === "POST" && path === "/events") return send(response, 201, store.createEvent(organizer().id, await readJson(request)));
+      const event = path.match(/^\/events\/([^/]+)$/);
+      if (method === "GET" && event) return send(response, 200, store.getEvent(event[1]));
       const seats = path.match(/^\/events\/([^/]+)\/seats$/);
       if (method === "GET" && seats) return send(response, 200, store.getAvailableSeats(seats[1]));
       const reservations = path.match(/^\/events\/([^/]+)\/reservations$/);

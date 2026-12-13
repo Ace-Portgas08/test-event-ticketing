@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { createEventMethods } from "./events.js";
 
 const error = (status, message) => Object.assign(new Error(message), { status });
 
@@ -61,29 +62,7 @@ export function createTicketingStore(databasePath = "data/tickets.sqlite", { now
     return user;
   }
 
-  function createEvent(organizerId, { name, venue, date, seatCount, priceCents }) {
-    if (typeof name !== "string" || !name.trim() || typeof venue !== "string" || !venue.trim() || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || !Number.isInteger(seatCount) || seatCount < 1 || seatCount > 1000 || !Number.isSafeInteger(priceCents) || priceCents < 0) {
-      throw error(400, "Name, venue, date, seatCount (1-1000), and nonnegative priceCents are required");
-    }
-    const id = randomUUID();
-    transaction(() => {
-      db.prepare("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)").run(id, organizerId, name.trim(), venue.trim(), date.trim(), priceCents);
-      const insert = db.prepare("INSERT INTO seats VALUES (?, ?, ?, 'available')");
-      for (let i = 1; i <= seatCount; i++) insert.run(randomUUID(), id, `S${i}`);
-    });
-    return { id, name, venue, date, seatCount, priceCents };
-  }
-
-  function listEvents() {
-    transaction(expireHolds);
-    return db.prepare("SELECT events.id, events.name, events.venue, events.date, events.price_cents AS priceCents, COUNT(seats.id) AS seatCount, SUM(seats.status = 'available') AS availableCount FROM events JOIN seats ON seats.event_id = events.id GROUP BY events.id ORDER BY events.date, events.name").all();
-  }
-
-  function getAvailableSeats(eventId) {
-    transaction(expireHolds);
-    if (!db.prepare("SELECT 1 FROM events WHERE id = ?").get(eventId)) throw error(404, "Event not found");
-    return db.prepare("SELECT id, label, status FROM seats WHERE event_id = ? ORDER BY label").all(eventId);
-  }
+  const { createEvent, listEvents, getEvent, getAvailableSeats } = createEventMethods(db, transaction, expireHolds, error);
 
   function reserveSeat(eventId, seatId, userId) {
     return transaction(() => {
@@ -129,5 +108,5 @@ export function createTicketingStore(databasePath = "data/tickets.sqlite", { now
     return { ...booking, status: "confirmed" };
   }
 
-  return { register, login, userForToken, createEvent, listEvents, getAvailableSeats, reserveSeat, getReservation, checkout, confirmBooking, health: () => db.prepare("SELECT 1 AS ok").get().ok === 1, close: () => db.close() };
+  return { register, login, userForToken, createEvent, listEvents, getEvent, getAvailableSeats, reserveSeat, getReservation, checkout, confirmBooking, health: () => db.prepare("SELECT 1 AS ok").get().ok === 1, close: () => db.close() };
 }
