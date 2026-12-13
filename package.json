@@ -4,7 +4,7 @@
   "description": "PrepVenture project: Event Ticketing Platform",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
+    "start": "node src/server.js",
     "test": "node --test tests/"
   },
   "type": "module"

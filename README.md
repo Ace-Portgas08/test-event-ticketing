@@ -41,11 +41,12 @@ Build a production-style ticket booking system that handles inventory, concurren
 
 ## Getting Started
 
-1. Clone this repository
+1. Clone this repository (Node.js 22.13 or newer is required for built-in SQLite)
 2. Run `npm install`
 3. Run `npm test` to see current test status
-4. Implement features milestone by milestone
-5. Push your changes — PrepVenture will track your progress
+4. Run `npm start`, then open `http://localhost:3000/health` to verify the backend and SQLite connection. The database is stored in `data/tickets.sqlite`.
+5. Implement features milestone by milestone
+6. Push your changes — PrepVenture will track your progress
 
 ## Important
 
