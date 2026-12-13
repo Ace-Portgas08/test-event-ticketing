@@ -80,6 +80,7 @@ test("one buyer wins a seat; test checkout confirms a booking", () => withServer
   assert.equal((await api("GET", `/bookings/${checkout.data.id}`, undefined, loser)).status, 404);
   assert.equal((await api("GET", `/events/${event.id}/seats`)).data[0].status, "sold");
   assert.equal((await api("GET", `/events/${event.id}`)).data.soldCount, 1);
+  assert.equal((await api("POST", `/events/${event.id}/reservations`, { seatId: seat.id }, loser)).status, 409);
   assert.equal((await api("POST", `/reservations/${reservation.id}/checkout`, { paymentToken: "test_success" }, winner)).data.id, checkout.data.id);
 }));
 

@@ -18,6 +18,7 @@ export function createTicketingStore(databasePath = "data/tickets.sqlite", { now
     CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, organizer_id TEXT NOT NULL REFERENCES users(id), name TEXT NOT NULL, venue TEXT NOT NULL, date TEXT NOT NULL, price_cents INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS seats (id TEXT PRIMARY KEY, event_id TEXT NOT NULL REFERENCES events(id), label TEXT NOT NULL, status TEXT NOT NULL, UNIQUE(event_id, label));
     CREATE TABLE IF NOT EXISTS reservations (id TEXT PRIMARY KEY, seat_id TEXT NOT NULL REFERENCES seats(id), user_id TEXT NOT NULL REFERENCES users(id), status TEXT NOT NULL, expires_at INTEGER NOT NULL);
+    CREATE UNIQUE INDEX IF NOT EXISTS one_live_reservation_per_seat ON reservations(seat_id) WHERE status IN ('active', 'confirmed');
     CREATE TABLE IF NOT EXISTS bookings (id TEXT PRIMARY KEY, reservation_id TEXT UNIQUE NOT NULL REFERENCES reservations(id), user_id TEXT NOT NULL REFERENCES users(id), amount_cents INTEGER NOT NULL, created_at INTEGER NOT NULL);
   `);
 
