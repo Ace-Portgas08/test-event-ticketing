@@ -66,7 +66,7 @@ Send and receive JSON. Register an `attendee` or `organizer` with an email and a
 | POST | `/reservations/:reservationId/checkout` | Attendee pays with `{ "paymentToken": "test_success" }` |
 | GET | `/bookings/:bookingId` | Attendee reads their booking confirmation |
 
-The checkout is a **local test simulator**: `test_success` succeeds and any other token returns HTTP 402. No money moves. A reservation is confirmed only after a successful checkout. SQLite's transaction and conditional seat update ensure that only one attendee can reserve a seat at a time. Expired holds are released on the next read or reservation attempt. This local demo has no email delivery or external payment provider.
+The checkout is a **local test simulator**: `test_success` succeeds and any other token returns HTTP 402. No money moves. A successful checkout stores a payment receipt and confirms the reservation in one transaction. The booking response includes `paymentId` and `paymentStatus`, and can be retrieved again through the booking endpoint. SQLite's transaction and conditional seat update ensure that only one attendee can reserve a seat at a time. Expired holds are released on the next read or reservation attempt. This local demo has no email delivery or external payment provider.
 
 ## Important
 
