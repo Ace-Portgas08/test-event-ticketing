@@ -62,6 +62,7 @@ Send and receive JSON. Register an `attendee` or `organizer` with an email and a
 | GET | `/events/:eventId/seats` | List seats and their `available`, `reserved`, or `sold` status |
 | POST | `/events/:eventId/reservations` | Attendee reserves a seat with `{ "seatId": "..." }` for 10 minutes |
 | GET | `/reservations/:reservationId` | Attendee checks a hold |
+| POST | `/reservations/:reservationId/cancel` | Attendee releases an active hold |
 | POST | `/reservations/:reservationId/checkout` | Attendee pays with `{ "paymentToken": "test_success" }` |
 | GET | `/bookings/:bookingId` | Attendee reads their booking confirmation |
 

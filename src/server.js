@@ -58,6 +58,8 @@ export function startServer({ port = 3000, databasePath = "data/tickets.sqlite",
       if (method === "POST" && reservations) return send(response, 201, store.reserveSeat(reservations[1], (await readJson(request)).seatId, attendee().id));
       const reservation = path.match(/^\/reservations\/([^/]+)$/);
       if (method === "GET" && reservation) return send(response, 200, store.getReservation(reservation[1], attendee().id));
+      const cancel = path.match(/^\/reservations\/([^/]+)\/cancel$/);
+      if (method === "POST" && cancel) return send(response, 200, store.cancelReservation(cancel[1], attendee().id));
       const checkout = path.match(/^\/reservations\/([^/]+)\/checkout$/);
       if (method === "POST" && checkout) return send(response, 200, store.checkout(checkout[1], attendee().id, (await readJson(request)).paymentToken));
       const booking = path.match(/^\/bookings\/([^/]+)$/);

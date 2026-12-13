@@ -94,6 +94,10 @@ test("expired holds release seats and cannot be checked out", () => {
     clock += 1001;
     assert.equal((await api("GET", `/events/${event.id}/seats`)).data[0].status, "available");
     assert.equal((await api("POST", `/reservations/${reservation.id}/checkout`, { paymentToken: "test_success" }, buyer)).status, 409);
-    assert.equal((await api("POST", `/events/${event.id}/reservations`, { seatId: seat.id }, buyer)).status, 201);
+    const replacement = await api("POST", `/events/${event.id}/reservations`, { seatId: seat.id }, buyer);
+    assert.equal(replacement.status, 201);
+    assert.equal((await api("POST", `/reservations/${replacement.data.id}/cancel`, undefined, buyer)).data.status, "cancelled");
+    assert.equal((await api("GET", `/events/${event.id}/seats`)).data[0].status, "available");
+    assert.equal((await api("POST", `/reservations/${replacement.data.id}/checkout`, { paymentToken: "test_success" }, buyer)).status, 409);
   }, { now: () => clock, holdMs: 1000 });
 });
