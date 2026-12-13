@@ -57,8 +57,8 @@ Send and receive JSON. Register an `attendee` or `organizer` with an email and a
 | POST | `/auth/login` | `{ "email": "buyer@example.com", "password": "password123" }` |
 | GET | `/auth/me` | Read the signed-in user |
 | POST | `/events` | Organizer creates an event with `name`, `venue`, `date`, `seatCount`, and `priceCents` |
-| GET | `/events` | List events and available seat counts |
-| GET | `/events/:eventId` | Read one event and its available seat count |
+| GET | `/events` | List events and available, reserved, and sold seat counts |
+| GET | `/events/:eventId` | Read one event and its seat counts |
 | GET | `/events/:eventId/seats` | List seats and their `available`, `reserved`, or `sold` status |
 | POST | `/events/:eventId/reservations` | Attendee reserves a seat with `{ "seatId": "..." }` for 10 minutes |
 | GET | `/reservations/:reservationId` | Attendee checks a hold |

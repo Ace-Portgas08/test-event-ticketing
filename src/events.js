@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 export function createEventMethods(db, transaction, expireHolds, error) {
-  const eventFields = "events.id, events.name, events.venue, events.date, events.price_cents AS priceCents, COUNT(seats.id) AS seatCount, SUM(seats.status = 'available') AS availableCount";
+  const eventFields = "events.id, events.name, events.venue, events.date, events.price_cents AS priceCents, COUNT(seats.id) AS seatCount, SUM(seats.status = 'available') AS availableCount, SUM(seats.status = 'reserved') AS reservedCount, SUM(seats.status = 'sold') AS soldCount";
 
   function createEvent(organizerId, { name, venue, date, seatCount, priceCents }) {
     if (typeof name !== "string" || !name.trim() || typeof venue !== "string" || !venue.trim() || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || !Number.isInteger(seatCount) || seatCount < 1 || seatCount > 1000 || !Number.isSafeInteger(priceCents) || priceCents < 0) {

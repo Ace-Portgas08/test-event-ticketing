@@ -70,6 +70,7 @@ test("one buyer wins a seat; test checkout confirms a booking", () => withServer
   const loser = attempts[0].status === 201 ? second : first;
   const reservation = attempts.find((attempt) => attempt.status === 201).data;
   assert.equal((await api("GET", `/events/${event.id}/seats`)).data[0].status, "reserved");
+  assert.equal((await api("GET", `/events/${event.id}`)).data.reservedCount, 1);
   assert.equal((await api("POST", `/reservations/${reservation.id}/checkout`, { paymentToken: "test_decline" }, winner)).status, 402);
   const checkout = await api("POST", `/reservations/${reservation.id}/checkout`, { paymentToken: "test_success" }, winner);
   assert.equal(checkout.status, 200);
@@ -78,6 +79,7 @@ test("one buyer wins a seat; test checkout confirms a booking", () => withServer
   assert.equal((await api("GET", `/bookings/${checkout.data.id}`, undefined, winner)).data.seatLabel, "S1");
   assert.equal((await api("GET", `/bookings/${checkout.data.id}`, undefined, loser)).status, 404);
   assert.equal((await api("GET", `/events/${event.id}/seats`)).data[0].status, "sold");
+  assert.equal((await api("GET", `/events/${event.id}`)).data.soldCount, 1);
   assert.equal((await api("POST", `/reservations/${reservation.id}/checkout`, { paymentToken: "test_success" }, winner)).data.id, checkout.data.id);
 }));
 
