@@ -4,49 +4,67 @@ Build a production-style ticket booking system that handles inventory, concurren
 
 ## Requirements
 
-- [ ] Users can browse events
-- [ ] Users can select seats or tickets
-- [ ] Users can reserve tickets
-- [ ] Users can pay
-- [ ] Users receive booking confirmation
-- [ ] Organizers can create events
+- [x] Users can browse events
+- [x] Users can select seats or tickets
+- [x] Users can reserve tickets
+- [x] Users can complete a simulated payment
+- [x] Users receive booking confirmation
+- [x] Organizers can create events
 
 ## Milestones
 
 ### Project Setup
-- [ ] Backend running locally
-- [ ] Database connected
+- [x] Backend running locally
+- [x] Database connected
 
 ### User & Authentication
-- [ ] Authentication flow implemented
+- [x] Authentication flow implemented
 
 ### Event Management
-- [ ] Create event
-- [ ] List events
+- [x] Create event
+- [x] List events
 
 ### Ticket Inventory
-- [ ] Display seats/tickets
-- [ ] Track availability
+- [x] Display seats/tickets
+- [x] Track availability
 
 ### Booking Flow
-- [ ] Reserve ticket
-- [ ] Confirm booking
+- [x] Reserve ticket
+- [x] Confirm booking
 
 ### Concurrency & Overselling
-- [ ] Prevent double booking
+- [x] Prevent double booking
 
 ### Payments & Confirmation
-- [ ] Payment / checkout step
-- [ ] Booking confirmation
+- [x] Simulated payment / checkout step
+- [x] Booking confirmation
 
 ## Getting Started
 
 1. Clone this repository (Node.js 22.13 or newer is required for built-in SQLite)
 2. Run `npm install`
-3. Run `npm test` to see current test status
+3. Run `npm test` to verify the API and booking flow
 4. Run `npm start`, then open `http://localhost:3000/health` to verify the backend and SQLite connection. The database is stored in `data/tickets.sqlite`.
-5. Implement features milestone by milestone
-6. Push your changes — PrepVenture will track your progress
+5. Use the API below. The server listens on `127.0.0.1:3000` (set `PORT` to change the port).
+
+## API
+
+Send and receive JSON. Register an `attendee` or `organizer` with an email and a password of at least 8 characters. Login returns a bearer token valid for one day; send it as `Authorization: Bearer <token>`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/auth/register` | `{ "email": "buyer@example.com", "password": "password123", "role": "attendee" }` |
+| POST | `/auth/login` | `{ "email": "buyer@example.com", "password": "password123" }` |
+| GET | `/auth/me` | Read the signed-in user |
+| POST | `/events` | Organizer creates an event with `name`, `venue`, `date`, `seatCount`, and `priceCents` |
+| GET | `/events` | List events and available seat counts |
+| GET | `/events/:eventId/seats` | List seats and their `available`, `reserved`, or `sold` status |
+| POST | `/events/:eventId/reservations` | Attendee reserves a seat with `{ "seatId": "..." }` for 10 minutes |
+| GET | `/reservations/:reservationId` | Attendee checks a hold |
+| POST | `/reservations/:reservationId/checkout` | Attendee pays with `{ "paymentToken": "test_success" }` |
+| GET | `/bookings/:bookingId` | Attendee reads their booking confirmation |
+
+The checkout is a **local test simulator**: `test_success` succeeds and any other token returns HTTP 402. No money moves. A reservation is confirmed only after a successful checkout. SQLite's transaction and conditional seat update ensure that only one attendee can reserve a seat at a time. Expired holds are released on the next read or reservation attempt. This local demo has no email delivery or external payment provider.
 
 ## Important
 
